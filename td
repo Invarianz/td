@@ -34,8 +34,7 @@ td_template() { # $1: day
 
 td_create() { # $1: day
 	if [ ! -f "$TD/${1}.md" ]; then
-		td_template "${1}" > "$TD/${1}.md"
-		state=$? && [ $state -eq 0 ] || exit $state
+		td_template "${1}" > "$TD/${1}.md" || exit $?
 	fi
 }
 
