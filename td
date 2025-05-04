@@ -21,8 +21,7 @@ td_usage() {
 	echo "-T edit today todo"
 }
 
-td_template() {
-	# $1: day
+td_template() { # $1: day
 	title="Todos"
 	whitespace=$(( NWIDTH - ${#title} - ${#1} ))
 	cat <<-EOF
@@ -33,20 +32,17 @@ td_template() {
 	EOF
 }
 
-td_create() {
-	# $1: day
+td_create() { # $1: day
 	if [ ! -f "$TD/${1}.md" ]; then
 		td_template "${1}" > "$TD/${1}.md"
 		state=$? && [ $state -eq 0 ] || exit $state
 	fi
 }
 
-td_migrate_open_file() {
-	# $1: day
-	today="$1"
-	today_file="$TD/${today}.md"
+td_migrate_open_file() { # $1: today
+	today_file="$TD/$1.md"
 	if [ ! -f "$today_file" ]; then
-		echo "Error: ${today}.md does not exist yet." >&2
+		echo "Error: $1.md does not exist yet." >&2
 		exit $EX_FILE_NOT_FOUND
 	fi
 
@@ -59,16 +55,16 @@ td_migrate_open_file() {
 	done
 }
 
-td_migrate_open_file_line() {
-	#$1 file, $2 today_file
+td_migrate_open_file_line() { # $1: old_file, $2: today_file
 	move_state=0
 	tmp=$(mktemp) || exit $EX_TMP_NOT_CREATED
 	trap 'rm -f "$tmp"' EXIT INT HUP TERM
-	display_file=$(basename "$1")
+	old_file=$(basename "$1")
 	while IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in
 		"- [ ]"*|"- [w]"*)
-			printf "Found open todos in %s:\n%s\n" "$display_file" "$line" >&2
+			echo "Found open todos in $old_file:" >&2
+			echo "$line" >&2
 			printf "Move these to today? [y/n/r] " >&2
 			IFS= read -r reply </dev/tty
 			case "$reply" in
@@ -80,13 +76,12 @@ td_migrate_open_file_line() {
 				move_state=0
 			;;
 			esac
-
-			[ "$move_state" -eq 1 ] && echo "$line" >> "$today_file"
-			[ "$move_state" -eq 0 ] && echo "$line" >> "$tmp"
+			[ $move_state -eq 1 ] && echo "$line" >> "$2"
+			[ $move_state -eq 0 ] && echo "$line" >> "$tmp"
 		;;
 		[[:space:]]*)
-			[ "$move_state" -eq 1 ] && echo "$line" >> "$today_file"
-			[ "$move_state" -eq 0 ] && echo "$line" >> "$tmp"
+			[ $move_state -eq 1 ] && echo "$line" >> "$2"
+			[ $move_state -eq 0 ] && echo "$line" >> "$tmp"
 		;;
 		*)
 			move_state=0
@@ -94,7 +89,6 @@ td_migrate_open_file_line() {
 		;;
 		esac
 	done < "$1"
-
 	mv "$tmp" "$1"
 }
 
@@ -110,7 +104,7 @@ while getopts et:T option; do
 	e)
 		VIEWER="${EDITOR:-vi}"
 	;;
-	t)
+	t) # Choosen todo
 		day="${OPTARG%%.*}"
 		case $day in
 		[2-9][0-9][0-1][0-9][0-3][0-9])
@@ -121,13 +115,11 @@ while getopts et:T option; do
 			exit $EX_DATE_INVALID
 		;;
 		esac
-
 		td_create "$day"
 		td_migrate_open_file "$day"
 		$VIEWER "$TD/${day}.md"
 	;;
-	T)
-		# Daily todo
+	T) # Daily todo
 		day=$(date +%y%m%d)
 		td_create "$day"
 		td_migrate_open_file "$day"
