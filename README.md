@@ -1,4 +1,4 @@
-# T(O) D(O) > `td`
+# (T)O (D)O → `td`
 
 `td` is a simple, fully POSIX compliant shell script, handling simple todo
 files in markdown and acts inside your terminal.
