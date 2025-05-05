@@ -64,12 +64,13 @@ td_migrate_open_file_line() { # $1: old_file, $2: today_file
 		"- [ ]"*|"- [w]"*)
 			echo "Found open todos in $old_file:" >&2
 			echo "$line" >&2
-			printf "Move these to today? [y/n/r] " >&2
+			printf "Move these to today? [y/n/x/r] " >&2
 			IFS= read -r reply </dev/tty
 			case "$reply" in
-			[yY]) move_state=1 ;;
-			[rR]) move_state=2 ;;
-			[nN]) move_state=0 ;;
+			[yY]) move_state=1 ;; # Move
+			[nN]) move_state=0 ;; # Keep
+			[xX]) move_state=2 ;; # Mark as done
+			[rR]) move_state=3 ;; # Remove (i.e. don't move to tmp)
 			*)
 				echo "Error: Invalid choice, skipping" >&2
 				move_state=0
@@ -77,10 +78,12 @@ td_migrate_open_file_line() { # $1: old_file, $2: today_file
 			esac
 			[ $move_state -eq 1 ] && echo "$line" >> "$2"
 			[ $move_state -eq 0 ] && echo "$line" >> "$tmp"
+			[ $move_state -eq 2 ] && td_mark_done "$line" >> "$tmp"
 		;;
 		[[:space:]]*)
 			[ $move_state -eq 1 ] && echo "$line" >> "$2"
 			[ $move_state -eq 0 ] && echo "$line" >> "$tmp"
+			[ $move_state -eq 2 ] && td_mark_done "$line" >> "$tmp"
 		;;
 		*)
 			move_state=0
@@ -89,6 +92,13 @@ td_migrate_open_file_line() { # $1: old_file, $2: today_file
 		esac
 	done < "$1"
 	mv "$tmp" "$1"
+}
+
+td_mark_done() { # $1: line
+	case "$line" in
+	*"- [ ]"*|*"- [w]"*) echo "$line" | sed 's/\[ \]/[x]/' ;;
+	*) echo "$line" ;;
+	esac
 }
 
 VIEWER='cat'
