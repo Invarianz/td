@@ -71,4 +71,5 @@ prompted if he wishes to do so.
 Options are
 - y (move item)
 - n (don't move)
+- x (mark item as done in old todo file)
 - r (remove item in old todo file)
