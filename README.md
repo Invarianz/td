@@ -32,8 +32,9 @@ Todos                                                                     250430
 - [x] Summer time -> Fetch balcony table from basement
 - [ ] 12:00 Reserve dinner table for dinner with friends
 - [ ] Go shopping
-    - [ ] Baby stuff
+    - [x] Baby stuff
     - [ ] Groceries
+    - Don't forget to buy milk!
 - [w] Complete the report
     - [ ] Add explanation for the financial usage
     - [w] Let supervisor review and refine
@@ -59,14 +60,20 @@ our control) i.e.
 ```
 - [ ] 12:00 Reserve dinner table for dinner with friends
 - [ ] Go shopping
-    - [ ] Baby stuff
+    - [x] Baby stuff
     - [ ] Groceries
+    - Don't forget to buy milk!
 - [w] Complete the report
     - [ ] Add explanation for the financial usage
     - [w] Let supervisor review and refine
 ```
-the item and all subitems can be moved to a new todo file. The user will be
-prompted if he wishes to do so.
+the item and all subitems can be moved to a new todo file.
+Other possibilites are:
+
+- Mark old top level item and subitems as done (if `- [ ]` or `- [w]` is found)
+- Remove old top level item and subitems
+
+The user will be prompted.
 
 Options are
 - y (move item)
