@@ -36,9 +36,9 @@ Todos                                                                     250430
 ```
 
 Task states:
-- [ ] Open
-- [x] Done
-- [w] Waiting
+- `[ ]` Open
+- `[x]` Done
+- `[w]` Waiting
 
 ## Usage
 - `td -T` or simply `td`: Displays the current day's todo file (using `mdcat` if
