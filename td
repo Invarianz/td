@@ -57,7 +57,6 @@ td_migrate_open_file() { # $1: today
 td_migrate_open_file_line() { # $1: old_file, $2: today_file
 	move_state=0
 	tmp=$(mktemp) || exit $EX_TMP_NOT_CREATED
-	trap 'rm -f "$tmp"' EXIT INT HUP TERM
 	old_file=$(basename "$1")
 	while IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in
